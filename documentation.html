@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ManyPayCash – Documentation API</title>
+  <!-- Favicon -->
+  <link
+    rel="icon"
+    href="assets/img/icon.png"
+    type="image/svg+xml"
+    sizes="32x32"
+  />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0e1422;
+        --bg-card: #131929;
+        --bg-card2: #161e30;
+        --border: rgba(125, 118, 255, 0.12);
+        --border-glow: #5e99eb;
+        --primary: #5e99eb;
+        --primary-2: #261880;
+        --primary-light: #5e99eb;
+        --accent: #7d76ff;
+        --accent-light: rgba(125, 118, 255, 0.12);
+        --text: #e8eaf0;
+        --text-muted: rgba(232, 234, 240, 0.55);
+        --text-dim: rgba(232, 234, 240, 0.3);
+        --green: #22c55e;
+        --yellow: #f59e0b;
+        --red: #ef4444;
+        --blue-tag: #3b82f6;
+        --font-body: "DM Sans", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --radius: 14px;
+        --radius-sm: 8px;
+        --sidebar-w: 260px;
+        --header-h: 64px;
+      }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 15px;
+        line-height: 1.7;
+        min-height: 100vh;
+        overflow-x: hidden;
+        height: 100%;
+      }
+      a { color: inherit; text-decoration: none; }
+      ul { list-style: none; }
+
+      /* ─── HEADER ─── */
+      header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        height: var(--header-h);
+        background: rgba(14, 20, 34, 0.85);
+        backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center;
+        padding: 0 2rem; gap: 1.5rem;
+      }
+      .header-logo { display: flex; align-items: center; gap: 6px; }
+      .header-logo img { height: 30px; width: auto; display: block; }
+      .header-logo span { line-height: 1; color: var(--text-muted); font-size: .9rem; }
+      .header-sep { flex: 1; }
+      .header-meta { font-size: .8rem; color: var(--text-muted); }
+      .lang-btn {
+        margin-left: auto; display: flex; align-items: center; gap: .45rem;
+        padding: .45rem 1rem; border-radius: 10px; font-size: .82rem; font-weight: 500;
+        background: linear-gradient(135deg, var(--primary-2), var(--primary));
+        color: #fff; cursor: pointer; border: none; transition: box-shadow .2s;
+      }
+      .lang-btn:hover { box-shadow: 0 0 20px rgba(35, 30, 178, 0.45); }
+      .lang-btn svg { width: 14px; height: 14px; }
+
+      /* ─── LAYOUT ─── */
+      .layout { display: flex; padding-top: var(--header-h); min-height: 100vh; }
+
+      /* ─── HAMBURGER ─── */
+      .hamburger {
+        display: none; flex-direction: column; justify-content: center;
+        gap: 4px; width: 40px; height: 40px; background: transparent;
+        border: 1px solid var(--border); border-radius: 10px; cursor: pointer;
+        align-items: center;
+      }
+      .hamburger span { display: block; height: 2px; width: 18px; background: var(--text); border-radius: 2px; transition: .3s; }
+
+      /* ─── SIDEBAR ─── */
+      aside {
+        width: var(--sidebar-w); flex-shrink: 0;
+        position: fixed; top: var(--header-h); bottom: 0; left: 0;
+        overflow-y: auto; overflow-x: hidden;
+        background: var(--bg-card); border-right: 1px solid var(--border);
+        padding: 1.5rem 1rem;
+        scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+      }
+      aside::-webkit-scrollbar { width: 4px; }
+      aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+      .sidebar-group { margin-bottom: .5rem; }
+      .sidebar-group-title {
+        display: flex; align-items: center; gap: .5rem;
+        padding: .55rem .75rem; border-radius: var(--radius-sm);
+        font-size: .78rem; font-weight: 600; letter-spacing: .06em;
+        text-transform: uppercase; color: var(--text-muted);
+        cursor: pointer; transition: color .2s, background .2s; user-select: none;
+      }
+      .sidebar-group-title:hover { color: var(--text); background: var(--accent-light); }
+      .sidebar-group-title .chevron { margin-left: auto; transition: transform .25s; flex-shrink: 0; width: 14px; height: 14px; opacity: .6; }
+      .sidebar-group-title.open .chevron { transform: rotate(90deg); }
+      .sidebar-group-title svg:first-child { width: 15px; height: 15px; flex-shrink: 0; }
+      .sidebar-children { overflow: hidden; max-height: 0; transition: max-height .3s ease; padding-left: .5rem; }
+      .sidebar-children.open { max-height: 400px; }
+      .sidebar-item {
+        display: flex; align-items: center; gap: .5rem;
+        padding: .48rem .75rem; border-radius: var(--radius-sm);
+        font-size: .85rem; color: var(--text-muted);
+        cursor: pointer; transition: color .2s, background .2s; margin: 2px 0;
+      }
+      .sidebar-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+      .sidebar-item:hover { color: var(--text); background: var(--accent-light); }
+      .sidebar-item.active {
+        color: #fff; font-weight: 600;
+        background: linear-gradient(135deg, rgba(11,68,129,.7), rgba(5,6,52,.4));
+        border: 1px solid var(--border-glow);
+        box-shadow: 0 0 14px #5e99eb;
+      }
+      .sidebar-item.active svg { color: var(--primary); }
+
+      /* ─── MAIN ─── */
+      main { margin-left: var(--sidebar-w); flex: 1; padding: 2.5rem 2.5rem 4rem; max-width: 900px; }
+
+      /* ─── SECTIONS ─── */
+      .section { display: none; overflow-x: hidden; }
+      .section.active { display: block; animation: fadeIn .25s ease; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+      .section-title {
+        font-size: 1.75rem; font-weight: 700; letter-spacing: -.5px; margin-bottom: 1.75rem;
+        background: linear-gradient(135deg, #fff 0%, rgba(232,234,240,.7) 100%);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      }
+
+      /* ─── INFO BOXES ─── */
+      .info-box { border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; border: 1px solid; }
+      .info-box.blue { background: rgba(59,130,246,.07); border-color: rgba(59,130,246,.25); }
+      .info-box.yellow { background: rgba(245,158,11,.07); border-color: rgba(245,158,11,.25); }
+      .info-box.red { background: rgba(239,68,68,.07); border-color: rgba(239,68,68,.25); }
+      .info-box.green { background: rgba(34,197,94,.07); border-color: rgba(34,197,94,.25); }
+      .info-box.purple { background: rgba(125,118,255,.07); border-color: rgba(125,118,255,.25); }
+      .info-box.orange { background: rgba(249,115,22,.07); border-color: rgba(249,115,22,.3); }
+      .info-box.teal { background: rgba(20,184,166,.07); border-color: rgba(20,184,166,.3); }
+      .info-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: .5rem; }
+      .info-box.blue h3  { color: #60a5fa; }
+      .info-box.yellow h3 { color: #fbbf24; }
+      .info-box.red h3   { color: #f87171; }
+      .info-box.green h3 { color: #4ade80; }
+      .info-box.purple h3 { color: #a78bfa; }
+      .info-box.orange h3 { color: #fb923c; }
+      .info-box.teal h3  { color: #2dd4bf; }
+      .info-box p { color: var(--text-muted); font-size: .9rem; line-height: 1.65; }
+      .info-box ul { color: var(--text-muted); font-size: .9rem; line-height: 1.9; padding-left: .25rem; }
+      .info-box.blue p   { color: #93c5fd; }
+      .info-box.yellow p { color: #fcd34d; }
+      .info-box.red p    { color: #fca5a5; }
+      .info-box.green ul { color: #86efac; }
+      .info-box.purple p { color: #c4b5fd; }
+      .info-box.orange p { color: #fdba74; }
+      .info-box.teal p   { color: #99f6e4; }
+
+      /* ─── OTP USSD BOX ─── */
+      .ussd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+      .ussd-card {
+        background: var(--bg-card2); border: 1px solid var(--border);
+        border-radius: var(--radius-sm); padding: .85rem 1rem;
+      }
+      .ussd-card .ussd-label { font-size: .7rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-dim); margin-bottom: .35rem; }
+      .ussd-card .ussd-code {
+        font-family: var(--font-mono); font-size: .88rem; color: #a8ff78;
+        background: rgba(168,255,120,.07); border: 1px solid rgba(168,255,120,.2);
+        border-radius: 5px; padding: .3rem .6rem; display: inline-block;
+        cursor: pointer; transition: background .2s;
+        user-select: all;
+      }
+      .ussd-card .ussd-code:hover { background: rgba(168,255,120,.14); }
+      .ussd-card .ussd-hint { font-size: .75rem; color: var(--text-dim); margin-top: .3rem; }
+
+      /* ─── SANDBOX BOX ─── */
+      .sandbox-box {
+        border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+        background: rgba(245,158,11,.06); border: 1px dashed rgba(245,158,11,.4);
+      }
+      .sandbox-box .sb-header { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+      .sandbox-box .sb-badge {
+        font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+        padding: .2rem .55rem; border-radius: 4px;
+        background: rgba(245,158,11,.2); color: #fbbf24; border: 1px solid rgba(245,158,11,.3);
+      }
+      .sandbox-box .sb-title { font-size: .95rem; font-weight: 600; color: #fcd34d; }
+      .sandbox-box p { font-size: .88rem; color: rgba(252,211,77,.75); line-height: 1.6; margin-bottom: .6rem; }
+      .sandbox-box p:last-child { margin-bottom: 0; }
+      .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+      .sim-card {
+        border-radius: var(--radius-sm); padding: .85rem 1rem; border: 1px solid;
+        display: flex; flex-direction: column; gap: .35rem;
+      }
+      .sim-card.success { background: rgba(34,197,94,.07); border-color: rgba(34,197,94,.3); }
+      .sim-card.failure { background: rgba(239,68,68,.07); border-color: rgba(239,68,68,.3); }
+      .sim-card .sim-label { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+      .sim-card.success .sim-label { color: #4ade80; }
+      .sim-card.failure .sim-label { color: #f87171; }
+      .sim-card .sim-value { font-family: var(--font-mono); font-size: .9rem; color: var(--text); }
+      .sim-card .sim-desc { font-size: .78rem; color: var(--text-dim); }
+
+      /* ─── SUB TITLE ─── */
+      .sub-title { font-size: 1.05rem; font-weight: 600; color: var(--text); margin: 1.75rem 0 .75rem; }
+      .sub-title:first-of-type { margin-top: 0; }
+
+      /* ─── ENDPOINT PILL ─── */
+      .endpoint {
+        display: inline-flex; align-items: center; gap: .6rem;
+        background: var(--bg-card2); border: 1px solid var(--border);
+        border-radius: var(--radius-sm); padding: .6rem 1rem;
+        font-family: var(--font-mono); font-size: .88rem; margin-bottom: 1.5rem;
+      }
+      .method { padding: .2rem .5rem; border-radius: 5px; font-size: .72rem; font-weight: 700; letter-spacing: .05em; }
+      .method.post { background: rgba(34,197,94,.2); color: #4ade80; }
+      .method.get  { background: rgba(59,130,246,.2); color: #60a5fa; }
+      .endpoint code { color: var(--text); }
+
+      /* ─── CODE BLOCK ─── */
+      .code-wrap {
+        border-radius: var(--radius); overflow: hidden;
+        border: 1px solid var(--border); margin-bottom: 1.5rem;
+        box-shadow: 0 4px 32px rgba(0,0,0,.3);
+      }
+      .code-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: .6rem 1rem; background: rgba(255,255,255,.03);
+        border-bottom: 1px solid var(--border);
+      }
+      .code-lang {
+        font-size: .72rem; font-weight: 600; letter-spacing: .07em;
+        text-transform: uppercase; color: var(--text-muted);
+        display: flex; align-items: center; gap: .4rem;
+      }
+      .dot { width: 8px; height: 8px; border-radius: 50%; }
+      .dot-red { background: #ef4444; } .dot-yellow { background: #f59e0b; } .dot-green { background: #22c55e; }
+      .copy-btn {
+        display: flex; align-items: center; gap: .4rem;
+        padding: .3rem .75rem; border-radius: 6px; font-size: .75rem; font-weight: 500;
+        background: rgba(255,255,255,.06); border: 1px solid var(--border);
+        color: var(--text-muted); cursor: pointer; transition: all .2s;
+      }
+      .copy-btn:hover { background: rgba(255,255,255,.1); color: var(--text); }
+      .copy-btn.copied { color: var(--green); border-color: rgba(34,197,94,.3); }
+      .copy-btn svg { width: 12px; height: 12px; }
+      pre {
+        padding: 1.2rem 1.25rem; overflow-x: auto;
+        font-family: var(--font-mono); font-size: .82rem; line-height: 1.75;
+        background: var(--bg-card); color: #c9d1d9;
+      }
+      pre .kw  { color: #ff79c6; } pre .str { color: #a8ff78; } pre .num { color: #bd93f9; }
+      pre .key { color: #8be9fd; } pre .val { color: #f1fa8c; } pre .cmt { color: #6272a4; font-style: italic; }
+      pre .url { color: #50fa7b; } pre .mth { color: #ff79c6; font-weight: 600; } pre .hdr { color: #8be9fd; }
+      pre .opt { color: #f1fa8c; } pre .req { color: #ff5555; }
+
+      /* ─── TABLE ─── */
+      .table-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+      table { width: 100%; border-collapse: collapse; }
+      thead tr { background: rgba(255,255,255,.03); border-bottom: 1px solid var(--border); }
+      th { padding: .7rem 1.25rem; text-align: left; font-size: .72rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
+      tbody tr { transition: background .15s; }
+      tbody tr:hover { background: rgba(255,255,255,.025); }
+      tbody tr + tr { border-top: 1px solid var(--border); }
+      td { padding: .75rem 1.25rem; font-size: .88rem; color: var(--text-muted); }
+      td:first-child { color: var(--text); }
+      .tag {
+        display: inline-block; padding: .2rem .6rem; border-radius: 5px;
+        font-family: var(--font-mono); font-size: .75rem; font-weight: 500;
+        background: rgba(61, 114, 174, 0.15); color: var(--primary); border: 1px solid rgba(31, 26, 165, 0.3);
+      }
+      .tag.optional {
+        background: rgba(245,158,11,.12); color: #fbbf24; border-color: rgba(245,158,11,.3);
+      }
+      .tag.required {
+        background: rgba(239,68,68,.12); color: #f87171; border-color: rgba(239,68,68,.3);
+      }
+      .tag.conditional {
+        background: rgba(125,118,255,.12); color: #a78bfa; border-color: rgba(125,118,255,.3);
+      }
+
+      /* ─── RESPONSIVE ─── */
+      @media (max-width: 768px) {
+        aside { transform: translateX(-100%); transition: transform .3s ease; position: fixed; z-index: 200; }
+        aside.open { transform: translateX(0); }
+        main { margin-left: 0; padding: 1.5rem 1rem 3rem; }
+        .hamburger { display: flex; }
+        .ussd-grid, .sim-grid { grid-template-columns: 1fr; }
+        header { padding: 0 1rem; gap: .75rem; }
+        .header-meta { display: none; }
+        .header-logo span { display: none; }
+        .lang-btn span { display: none; }
+      }
+
+      /* ─── BG ─── */
+      body::before {
+        content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        background-image: linear-gradient(rgba(125,118,255,.03) 1px,transparent 1px), linear-gradient(90deg,rgba(125,118,255,.03) 1px,transparent 1px);
+        background-size: 40px 40px;
+      }
+      body::after {
+        content: ""; position: fixed; top: -40%; right: -20%; width: 60%; height: 70%;
+        border-radius: 50%; z-index: -1; pointer-events: none;
+        background: radial-gradient(ellipse,rgba(174,61,125,.06) 0%,transparent 70%);
+      }
+    </style>
+  </head>
+  <body>
+
+  <header>
+    <button class="hamburger" onclick="toggleSidebar()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="header-logo">
+      <a href="/index.html"><img src="assets/img/manypaycash.png" alt="ManyPayCash Logo" /></a>
+      <span>/ API Docs</span>
+    </div>
+    <div class="header-sep"></div>
+    <span class="header-meta" id="lang-label">Français</span>
+    <button class="lang-btn" onclick="toggleLang()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="lang-btn-text">Switch to English</span>
+    </button>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar">
+      <!-- Bases API -->
+      <div class="sidebar-group">
+        <div class="sidebar-group-title open" onclick="toggleGroup(this)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span data-fr="Bases de l'API" data-en="API Basics">Bases de l'API</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sidebar-children open">
+          <div class="sidebar-item active" onclick="showSection('getting-started', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span data-fr="Introduction" data-en="Introduction">Introduction</span>
+          </div>
+          <div class="sidebar-item" onclick="showSection('authentication', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-fr="Authentification" data-en="Authentication">Authentification</span>
+          </div>
+        </div>
+      </div>
+      <!-- Endpoints -->
+      <div class="sidebar-group">
+        <div class="sidebar-group-title open" onclick="toggleGroup(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span data-fr="Endpoints" data-en="Endpoints">Endpoints</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sidebar-children open">
+          <div class="sidebar-item" onclick="showSection('withdrawal', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span data-fr="Payout" data-en="Payout">Payout</span>
+          </div>
+          <div class="sidebar-item" onclick="showSection('cashin', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span data-fr="Cashin / Collection" data-en="Cashin / Collection">Cashin / Collection</span>
+          </div>
+          <div class="sidebar-item" onclick="showSection('balance', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+            <span data-fr="Solde & Statut" data-en="Balance & Status">Solde & Statut</span>
+          </div>
+        </div>
+      </div>
+      <!-- Avancé -->
+      <div class="sidebar-group">
+        <div class="sidebar-group-title open" onclick="toggleGroup(this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span data-fr="Avancé" data-en="Advanced">Avancé</span>
+          <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="sidebar-children open">
+          <div class="sidebar-item" onclick="showSection('webhooks', this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span data-fr="Webhooks" data-en="Webhooks">Webhooks</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+
+      <!-- ══ INTRODUCTION ══ -->
+      <div class="section active" id="sec-getting-started">
+        <h1 class="section-title" data-fr="Introduction" data-en="Introduction">Introduction</h1>
+        <div class="info-box blue">
+          <h3>API Sentoolpay</h3>
+          <p data-fr="L'API de Sentoolpay offre un moyen sécurisé et fiable de traiter les transactions financières dans votre application. Construite avec la sécurité et la scalabilité à l'esprit, elle prend en charge Wave, Orange Money, MTN, Moov, Free, Airtel et bien plus encore."
+             data-en="Sentoolpay API provides a secure and reliable way to process financial transactions within your application. Built with security and scalability in mind, it supports Wave, Orange Money, MTN, Moov, Free, Airtel and many more.">
+            L'API de Sentoolpay offre un moyen sécurisé et fiable de traiter les transactions financières dans votre application. Construite avec la sécurité et la scalabilité à l'esprit, elle prend en charge Wave, Orange Money, MTN, Moov, Free, Airtel et bien plus encore.
+          </p>
+        </div>
+        <div class="sub-title" data-fr="URL de base" data-en="Base URL">URL de base</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; URL</div>
+            <button class="copy-btn" onclick="copyCode(this)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-fr="Copier" data-en="Copy">Copier</span>
+            </button>
+          </div>
+          <pre><span class="url">https://api.manypaycash.com/sandbox/</span></pre>
+        </div>
+        <div class="sub-title" data-fr="Services disponibles" data-en="Available services">Services disponibles</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-fr="Code Service" data-en="Service Code">Code Service</th><th data-fr="Nom du Service" data-en="Service Name">Nom du Service</th><th data-fr="Pays" data-en="Country">Pays</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag">ciwave</span></td><td>Wave</td><td><span data-fr="Côte d'Ivoire" data-en="Ivory Coast">Côte d'Ivoire</span></td></tr>
+              <tr><td><span class="tag">snwave</span></td><td>Wave</td><td><span data-fr="Sénégal" data-en="Senegal">Sénégal</span></td></tr>
+              <tr><td><span class="tag">snom</span></td><td>Orange Money</td><td><span data-fr="Sénégal" data-en="Senegal">Sénégal</span></td></tr>
+              <tr><td><span class="tag">ciom</span></td><td>Orange Money</td><td><span data-fr="Côte d'Ivoire" data-en="Ivory Coast">Côte d'Ivoire</span></td></tr>
+              <tr><td><span class="tag">bfom</span></td><td>Orange Money</td><td>Burkina Faso</td></tr>
+              <tr><td><span class="tag">mlmoov</span></td><td>Moov</td><td>Mali</td></tr>
+              <tr><td><span class="tag">bjmtn</span></td><td>MTN</td><td><span data-fr="Bénin" data-en="Benin">Bénin</span></td></tr>
+              <tr><td><span class="tag">bjmoov</span></td><td>Moov</td><td><span data-fr="Bénin" data-en="Benin">Bénin</span></td></tr>
+              <tr><td><span class="tag">snfree</span></td><td>Free</td><td><span data-fr="Sénégal" data-en="Senegal">Sénégal</span></td></tr>
+              <tr><td><span class="tag">ugmtn</span></td><td>MTN</td><td><span data-fr="Ouganda" data-en="Uganda">Ouganda</span></td></tr>
+              <tr><td><span class="tag">ugairtel</span></td><td>Airtel</td><td><span data-fr="Ouganda" data-en="Uganda">Ouganda</span></td></tr>
+              <tr><td><span class="tag">cmom</span></td><td>Orange Money</td><td><span data-fr="Cameroun" data-en="Cameroon">Cameroun</span></td></tr>
+              <tr><td><span class="tag">cmmtn</span></td><td>MTN</td><td><span data-fr="Cameroun" data-en="Cameroon">Cameroun</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="info-box green">
+          <h3 data-fr="Étapes suivantes" data-en="Next Steps">Étapes suivantes</h3>
+          <ul>
+            <li data-fr="• Obtenez vos clés API depuis votre tableau de bord" data-en="• Get your API keys from your dashboard">• Obtenez vos clés API depuis votre tableau de bord</li>
+            <li data-fr="• Configurez l'authentification HMAC" data-en="• Set up HMAC authentication">• Configurez l'authentification HMAC</li>
+            <li data-fr="• Ajoutez vos IPs à la whitelist" data-en="• Add your IPs to the whitelist">• Ajoutez vos IPs à la whitelist</li>
+            <li data-fr="• Testez vos premiers payouts" data-en="• Test your first payouts">• Testez vos premiers payouts</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ══ AUTHENTICATION ══ -->
+      <div class="section" id="sec-authentication">
+        <h1 class="section-title" data-fr="Authentification" data-en="Authentication">Authentification</h1>
+        <div class="info-box yellow">
+          <h3 data-fr="🔐 Sécurité API" data-en="🔐 API Security">🔐 Sécurité API</h3>
+          <p data-fr="L'API utilise les clés API et le hachage HMAC avec votre clé privée. Étant donné que nous utilisons une whitelist d'IPs, vous devez fournir vos adresses IP."
+             data-en="The API uses API keys and payload hash using HMAC with your private key. Since we use IP whitelist, you have to provide your IPs.">
+            L'API utilise les clés API et le hachage HMAC avec votre clé privée. Étant donné que nous utilisons une whitelist d'IPs, vous devez fournir vos adresses IP.
+          </p>
+        </div>
+        <div class="sub-title" data-fr="Headers requis" data-en="Required Headers">Headers requis</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"Content-Type"</span>: <span class="str">"application/json"</span>,
+  <span class="key">"x-api-key"</span>:     <span class="str">"votre clé API"</span>,
+  <span class="key">"hash"</span>:          <span class="str">"le hash calculé"</span>
+}</pre>
+        </div>
+        <div class="sub-title" data-fr="Calcul du Hash (Node.js)" data-en="Hash Calculation (Node.js)">Calcul du Hash (Node.js)</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JavaScript</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre><span class="kw">const</span> { createHmac, createHash } = <span class="kw">require</span>(<span class="str">'crypto'</span>);
+
+<span class="kw">let</span> hmac = createHmac(<span class="str">'sha256'</span>, <span class="str">'votre clé secrète'</span>);
+
+<span class="kw">let</span> path = <span class="str">"/payout"</span>;
+hmac.update(path, <span class="str">'utf8'</span>);
+
+<span class="kw">let</span> method = <span class="str">"POST"</span>;
+hmac.update(method, <span class="str">'utf8'</span>);
+
+<span class="kw">let</span> bodyHmac = createHash(<span class="str">"sha256"</span>)
+  .update(JSON.stringify(body))
+  .digest(<span class="str">'base64'</span>);
+hmac.update(bodyHmac);
+
+<span class="kw">let</span> hash = hmac.digest(<span class="str">'base64'</span>);</pre>
+        </div>
+        <div class="info-box red">
+          <h3 data-fr="⚠️ Important" data-en="⚠️ Important">⚠️ Important</h3>
+          <p data-fr="Vos adresses IP doivent être ajoutées à la whitelist dans votre tableau de bord pour que les requêtes soient acceptées."
+             data-en="Your IP addresses must be added to the whitelist in your dashboard for requests to be accepted.">
+            Vos adresses IP doivent être ajoutées à la whitelist dans votre tableau de bord pour que les requêtes soient acceptées.
+          </p>
+        </div>
+      </div>
+
+      <!-- ══ PAYOUT ══ -->
+      <div class="section" id="sec-withdrawal">
+        <h1 class="section-title" data-fr="Payout" data-en="Payout">Payout</h1>
+        <div class="info-box blue">
+          <h3 data-fr="API Payout" data-en="Payout API">API Payout</h3>
+          <p data-fr="L'API Payout vous permet de transférer des fonds de votre compte vers des destinations externes telles que des comptes bancaires ou des portefeuilles mobiles."
+             data-en="The Payout API allows you to transfer funds from your account to external destinations such as bank accounts or mobile wallets.">
+            L'API Payout vous permet de transférer des fonds de votre compte vers des destinations externes telles que des comptes bancaires ou des portefeuilles mobiles.
+          </p>
+        </div>
+
+        <div class="sub-title" data-fr="Endpoint" data-en="Endpoint">Endpoint</div>
+        <div class="endpoint"><span class="method post">POST</span><code>/payout</code></div>
+
+        <div class="sub-title" data-fr="Headers" data-en="Headers">Headers</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; HTTP</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre><span class="hdr">Content-Type</span>: application/json
+<span class="hdr">x-api-key</span>:     'your api key'
+<span class="hdr">hash</span>:          'the created hash'</pre>
+        </div>
+
+        <div class="sub-title" data-fr="Corps de la requête" data-en="Request Body">Corps de la requête</div>
+
+        <!-- OTP NOTICE FOR PAYOUT -->
+        <div class="info-box teal" style="margin-bottom:1rem;">
+          <h3 data-fr="💡 Champ otp — Payout" data-en="💡 otp field — Payout">💡 Champ <code style="font-family:var(--font-mono);font-size:.9em">otp</code> — Payout</h3>
+          <p data-fr="Pour la majorité des services payout, le champ otp n'est pas requis et peut être omis ou laissé vide. Il n'est obligatoire que pour Orange Money Sénégal (snom). Pour Orange Money Côte d'Ivoire (ciom), deux modes sont disponibles : OTP ou lien de redirection (voir détails ci-dessous)."
+             data-en="For most payout services, the otp field is not required and can be omitted or left empty. It is only mandatory for Orange Money Senegal (snom). For Orange Money Ivory Coast (ciom), two modes are available: OTP or redirect link (see details below).">
+            Pour la majorité des services payout, le champ <code style="font-family:var(--font-mono);background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:3px">otp</code> n'est pas requis et peut être omis ou laissé vide. Il n'est obligatoire que pour <strong>Orange Money Sénégal</strong> (<code style="font-family:var(--font-mono)">snom</code>). Pour <strong>Orange Money Côte d'Ivoire</strong> (<code style="font-family:var(--font-mono)">ciom</code>), deux modes sont disponibles : OTP ou lien de redirection (voir détails ci-dessous).
+          </p>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"code_service"</span>: <span class="str">"snwave"</span>,
+  <span class="key">"montant"</span>:      <span class="num">100</span>,
+  <span class="key">"external_id"</span>:  <span class="str">"ngntest65"</span>,
+  <span class="key">"info_pay"</span>: {
+    <span class="key">"indicatif"</span>: <span class="str">"+221"</span>,
+    <span class="key">"numero"</span>:    <span class="str">"77xxxxxxx"</span>,  <span class="cmt">// numéro de téléphone du destinataire</span>
+    <span class="key">"otp"</span>:       <span class="str">""</span>,             <span class="cmt">// optionnel selon le service (voir note)</span>
+    <span class="key">"nom"</span>:       <span class="str">"magor"</span>
+  }
+}</pre>
+        </div>
+
+        <!-- OTP DETAILS TABLE -->
+        <div class="sub-title" data-fr="Règles OTP par service" data-en="OTP Rules per Service">Règles OTP par service</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-fr="Service" data-en="Service">Service</th>
+                <th data-fr="OTP requis ?" data-en="OTP required?">OTP requis ?</th>
+                <th data-fr="Comment obtenir l'OTP" data-en="How to get the OTP">Comment obtenir l'OTP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag">snom</span> Orange Money SN</td>
+                <td><span class="tag required" data-fr="Obligatoire" data-en="Required">Obligatoire</span></td>
+                <td><span data-fr="Composer #144#391*motdepasse# depuis le téléphone" data-en="Dial #144#391*password# from the phone">Composer <code style="font-family:var(--font-mono)">#144#391*motdepasse#</code> depuis le téléphone</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag">ciom</span> Orange Money CI</td>
+                <td><span class="tag conditional" data-fr="Conditionnel" data-en="Conditional">Conditionnel</span></td>
+                <td><span data-fr="OTP via #144*82# OU valeur &quot;link&quot; pour lien de redirection" data-en="OTP via #144*82# OR value &quot;link&quot; for redirect link">OTP via <code style="font-family:var(--font-mono)">#144*82#</code> <strong>OU</strong> mettre <code style="font-family:var(--font-mono)">"link"</code> pour redirection</span></td>
+              </tr>
+              <tr>
+                <td><span data-fr="Tous les autres services" data-en="All other services">Tous les autres services</span></td>
+                <td><span class="tag optional" data-fr="Non requis" data-en="Not required">Non requis</span></td>
+                <td><span data-fr="Laisser vide ou omettre le champ" data-en="Leave empty or omit the field">Laisser vide ou omettre le champ</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- OTP USSD Guide -->
+        <div class="info-box orange">
+          <h3 data-fr="📱 Comment générer un OTP Orange Money" data-en="📱 How to generate an Orange Money OTP">📱 Comment générer un OTP Orange Money</h3>
+          <p data-fr="L'OTP (One-Time Password) est un code à usage unique généré directement depuis le téléphone mobile du client via un code USSD. Le client doit composer le code correspondant à son opérateur :" data-en="The OTP (One-Time Password) is a one-time code generated directly from the customer's mobile phone via a USSD code. The customer must dial the code corresponding to their operator:">
+            L'OTP est un code à usage unique généré depuis le téléphone du client via un code USSD. Le client doit composer le code correspondant à son opérateur :
+          </p>
+          <div class="ussd-grid">
+            <div class="ussd-card">
+              <div class="ussd-label">🇸🇳 Orange Money Sénégal</div>
+              <div class="ussd-code">#144#391*motdepasse#</div>
+              <div class="ussd-hint" data-fr="Remplacer 'motdepasse' par le mot de passe Orange Money du client" data-en="Replace 'motdepasse' with the customer's Orange Money password">Remplacer <em>motdepasse</em> par le mot de passe Orange Money du client</div>
+            </div>
+            <div class="ussd-card">
+              <div class="ussd-label">🇨🇮 Orange Money Côte d'Ivoire</div>
+              <div class="ussd-code">#144*82#</div>
+              <div class="ussd-hint" data-fr="Génère un OTP à saisir dans le champ otp. Ou envoyer 'link' pour utiliser le lien de redirection à la place." data-en="Generates an OTP to enter in the otp field. Or send 'link' to use the redirect link instead.">Génère un OTP à saisir. Ou envoyer <code style="font-family:var(--font-mono);font-size:.8em;background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:3px">"link"</code> pour utiliser la redirection.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CIOM link mode -->
+        <div class="info-box purple">
+          <h3 data-fr="🔗 Mode lien de redirection — Orange Money CI" data-en="🔗 Redirect link mode — Orange Money CI">🔗 Mode lien de redirection — Orange Money Côte d'Ivoire</h3>
+          <p data-fr="Pour Orange Money Côte d'Ivoire (ciom), si vous ne souhaitez pas utiliser l'OTP, définissez le champ otp à la valeur littérale &quot;link&quot;. L'API retournera alors un lien de paiement vers lequel rediriger le client pour qu'il valide lui-même la transaction."
+             data-en='For Orange Money Ivory Coast (ciom), if you do not want to use OTP, set the otp field to the literal value "link". The API will then return a payment link to redirect the customer so they can validate the transaction themselves.'>
+            Pour <code style="font-family:var(--font-mono);background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:3px">ciom</code>, si vous ne souhaitez pas utiliser l'OTP, définissez le champ <code style="font-family:var(--font-mono);background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:3px">otp</code> à la valeur <code style="font-family:var(--font-mono);background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:3px">"link"</code>. L'API retournera alors un lien de paiement vers lequel rediriger le client.
+          </p>
+        </div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON — <span data-fr="Mode lien (ciom)" data-en="Link mode (ciom)">Mode lien (ciom)</span></div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"code_service"</span>: <span class="str">"ciom"</span>,
+  <span class="key">"montant"</span>:      <span class="num">5000</span>,
+  <span class="key">"external_id"</span>:  <span class="str">"order_001"</span>,
+  <span class="key">"info_pay"</span>: {
+    <span class="key">"indicatif"</span>: <span class="str">"+225"</span>,
+    <span class="key">"numero"</span>:    <span class="str">"07xxxxxxxx"</span>,
+    <span class="key">"otp"</span>:       <span class="str">"link"</span>,   <span class="cmt">//  "link" au lieu d'un code OTP</span>
+    <span class="key">"nom"</span>:       <span class="str">"client"</span>
+  }
+}</pre>
+        </div>
+
+        <!-- SANDBOX -->
+        <div class="sandbox-box">
+          <div class="sb-header">
+            <span class="sb-badge">SANDBOX</span>
+            <span class="sb-title" data-fr="Simulation en environnement de test" data-en="Test environment simulation">Simulation en environnement de test</span>
+          </div>
+          <p data-fr="En environnement sandbox (développement), vous pouvez simuler le résultat d'une transaction en modifiant le numéro de téléphone dans info_pay.numero :"
+             data-en="In sandbox (development) environment, you can simulate a transaction result by modifying the phone number in info_pay.numero:">
+            En environnement sandbox (développement), vous pouvez simuler le résultat d'une transaction en modifiant le numéro de téléphone dans <code style="font-family:var(--font-mono);font-size:.85em">info_pay.numero</code> :
+          </p>
+          <div class="sim-grid">
+            <div class="sim-card success">
+              <div class="sim-label"> <span data-fr="Simuler un SUCCÈS" data-en="Simulate SUCCESS">Simuler un SUCCÈS</span></div>
+              <div class="sim-value" data-fr="Numéro = que des 1" data-en="Number = all 1s">Numéro = que des <strong>1</strong></div>
+              <div class="sim-desc"><span data-fr="ex:" data-en="e.g.">ex:</span> <code style="font-family:var(--font-mono)">11111111</code></div>
+            </div>
+            <div class="sim-card failure">
+              <div class="sim-label"> <span data-fr="Simuler un ÉCHEC" data-en="Simulate FAILURE">Simuler un ÉCHEC</span></div>
+              <div class="sim-value" data-fr="Numéro = que des 0" data-en="Number = all 0s">Numéro = que des <strong>0</strong></div>
+              <div class="sim-desc"><span data-fr="ex:" data-en="e.g.">ex:</span> <code style="font-family:var(--font-mono)">00000000</code></div>
+            </div>
+          </div>
+          <p style="margin-top:.75rem;" data-fr="⚠️ Ces numéros de simulation ne fonctionnent qu'en sandbox. En production, utilisez les vrais numéros de téléphone."
+             data-en="⚠️ These simulation numbers only work in sandbox. In production, use real phone numbers.">
+            ⚠️ Ces numéros de simulation ne fonctionnent <strong>qu'en sandbox</strong>. En production, utilisez les vrais numéros de téléphone.
+          </p>
+        </div>
+
+        <div class="sub-title" data-fr="Réponse de succès (200)" data-en="Success Response (200)">Réponse de succès (200)</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON — 200</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"code"</span>:  <span class="num">200</span>,
+  <span class="key">"etat"</span>:  <span class="str">"PENDING"</span>,
+  <span class="key">"id"</span>:    <span class="str">"ngntest87"</span>,
+  <span class="key">"info_pay"</span>: {
+    <span class="key">"indicatif"</span>: <span class="str">"+221"</span>,
+    <span class="key">"numero"</span>:    <span class="str">"77xxxxxxx"</span>,
+    <span class="key">"otp"</span>:       <span class="str">"098654"</span>,
+    <span class="key">"nom"</span>:       <span class="str">"magor"</span>
+  }
+}</pre>
+        </div>
+
+        <div class="sub-title" data-fr="Réponse d'erreur (400)" data-en="Error Response (400)">Réponse d'erreur (400)</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON — 400</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"code"</span>:    <span class="num">400</span>,
+  <span class="key">"message"</span>: <span class="str">"the id ngntest87 is already used"</span>
+}</pre>
+        </div>
+      </div>
+
+      <!-- ══ CASHIN ══ -->
+      <div class="section" id="sec-cashin">
+        <h1 class="section-title" data-fr="Cashin / Collection" data-en="Cashin / Collection">Cashin / Collection</h1>
+        <div class="info-box blue">
+          <h3 data-fr="Cashin API" data-en="Cashin API">Cashin API</h3>
+          <p data-fr="Le point de terminaison Cash-In permet aux marchands de collecter des fonds depuis le portefeuille mobile, le compte bancaire ou le canal de paiement d'un client vers leur compte marchand. Cette opération est utilisée lorsqu'un client effectue un paiement pour des biens ou services."
+             data-en="The Cash-In (Collection) endpoint allows merchants to collect funds from a customer's mobile wallet, bank account, or payment channel into their merchant account. Typically used when a customer makes a payment for goods or services.">
+            Le point de terminaison Cash-In permet aux marchands de collecter des fonds depuis le portefeuille mobile, le compte bancaire ou le canal de paiement d'un client vers leur compte marchand. Cette opération est utilisée lorsqu'un client effectue un paiement pour des biens ou services.
+          </p>
+        </div>
+
+        <div class="sub-title" data-fr="Endpoint" data-en="Endpoint">Endpoint</div>
+        <div class="endpoint"><span class="method post">POST</span><code>/cashin</code></div>
+
+        <div class="sub-title" data-fr="Headers" data-en="Headers">Headers</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; HTTP</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre><span class="hdr">Content-Type</span>: application/json
+<span class="hdr">x-api-key</span>:     'your api key'
+<span class="hdr">hash</span>:          'the created hash'</pre>
+        </div>
+
+        <div class="sub-title" data-fr="Corps de la requête" data-en="Request Body">Corps de la requête</div>
+
+        <!-- OTP NOTICE FOR CASHIN -->
+        <div class="info-box teal" style="margin-bottom:1rem;">
+          <h3 data-fr="💡 Champ otp — Cashin" data-en="💡 otp field — Cashin">💡 Champ <code style="font-family:var(--font-mono);font-size:.9em">otp</code> — Cashin</h3>
+          <p data-fr="Le champ otp est obligatoire pour Orange Money Sénégal (snom). Pour Orange Money Côte d'Ivoire (ciom), vous pouvez utiliser un OTP ou définir otp à &quot;link&quot; pour obtenir un lien de paiement. Pour tous les autres services, le champ otp peut être omis."
+             data-en='The otp field is mandatory for Orange Money Senegal (snom). For Orange Money Ivory Coast (ciom), you can use an OTP or set otp to "link" to get a payment link. For all other services, the otp field can be omitted.'>
+            Le champ <code style="font-family:var(--font-mono);background:rgba(255,255,255,.06);padding:.1rem .3rem;border-radius:3px">otp</code> est <strong>obligatoire</strong> pour Orange Money Sénégal (<code style="font-family:var(--font-mono)">snom</code>). Pour Orange Money Côte d'Ivoire (<code style="font-family:var(--font-mono)">ciom</code>), vous pouvez utiliser un OTP ou définir <code style="font-family:var(--font-mono)">otp</code> à <code style="font-family:var(--font-mono)">"link"</code> pour obtenir un lien de paiement. Pour tous les autres services, le champ peut être omis.
+          </p>
+        </div>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"code_service"</span>: <span class="str">"snom"</span>,     <span class="cmt">// Orange Money Sénégal</span>
+  <span class="key">"montant"</span>:      <span class="num">2000</span>,
+  <span class="key">"external_id"</span>:  <span class="str">"order_042"</span>,
+  <span class="key">"info_pay"</span>: {
+    <span class="key">"indicatif"</span>: <span class="str">"+221"</span>,
+    <span class="key">"numero"</span>:    <span class="str">"77xxxxxxx"</span>,  <span class="cmt">// numéro de téléphone du client payeur</span>
+    <span class="key">"otp"</span>:       <span class="str">"312847"</span>,     <span class="cmt">// ← obligatoire pour snom, optionnel sinon</span>
+    <span class="key">"nom"</span>:       <span class="str">"client"</span>
+  }
+}</pre>
+        </div>
+
+        <!-- OTP DETAILS TABLE FOR CASHIN -->
+        <div class="sub-title" data-fr="Règles OTP par service" data-en="OTP Rules per Service">Règles OTP par service</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-fr="Service" data-en="Service">Service</th>
+                <th data-fr="OTP requis ?" data-en="OTP required?">OTP requis ?</th>
+                <th data-fr="Comment obtenir l'OTP" data-en="How to get the OTP">Comment obtenir l'OTP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="tag">snom</span> Orange Money SN</td>
+                <td><span class="tag required" data-fr="Obligatoire" data-en="Required">Obligatoire</span></td>
+                <td><span data-fr="Composer #144#391*motdepasse# depuis le téléphone du client" data-en="Dial #144#391*password# from the customer's phone">Composer <code style="font-family:var(--font-mono)">#144#391*motdepasse#</code> depuis le téléphone du client</span></td>
+              </tr>
+              <tr>
+                <td><span class="tag">ciom</span> Orange Money CI</td>
+                <td><span class="tag conditional" data-fr="Conditionnel" data-en="Conditional">Conditionnel</span></td>
+                <td><span data-fr="OTP via #144*82# OU mettre &quot;link&quot; pour lien de paiement" data-en="OTP via #144*82# OR set &quot;link&quot; for payment link">OTP via <code style="font-family:var(--font-mono)">#144*82#</code> <strong>OU</strong> mettre <code style="font-family:var(--font-mono)">"link"</code></span></td>
+              </tr>
+              <tr>
+                <td><span data-fr="Tous les autres services" data-en="All other services">Tous les autres services</span></td>
+                <td><span class="tag optional" data-fr="Non requis" data-en="Not required">Non requis</span></td>
+                <td><span data-fr="Laisser vide ou omettre le champ" data-en="Leave empty or omit the field">Laisser vide ou omettre le champ</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- OTP USSD Guide -->
+        <div class="info-box orange">
+          <h3 data-fr="📱 Génération OTP — codes USSD" data-en="📱 OTP Generation — USSD codes">📱 Génération OTP — codes USSD</h3>
+          <p data-fr="Le client génère l'OTP depuis son téléphone en composant le code USSD de son opérateur, puis communique le code reçu au marchand pour l'inclure dans la requête API :"
+             data-en="The customer generates the OTP from their phone by dialing their operator's USSD code, then communicates the received code to the merchant to include in the API request:">
+            Le client génère l'OTP depuis son téléphone en composant le code USSD de son opérateur, puis communique le code reçu au marchand pour l'inclure dans la requête API :
+          </p>
+          <div class="ussd-grid">
+            <div class="ussd-card">
+              <div class="ussd-label">🇸🇳 Orange Money Sénégal</div>
+              <div class="ussd-code">#144#391*motdepasse#</div>
+              <div class="ussd-hint" data-fr="Le client remplace 'motdepasse' par son mot de passe Orange Money et reçoit un OTP par SMS." data-en="The customer replaces 'motdepasse' with their Orange Money password and receives an OTP by SMS.">Le client remplace <em>motdepasse</em> par son mot de passe OM et reçoit un OTP par SMS.</div>
+            </div>
+            <div class="ussd-card">
+              <div class="ussd-label">🇨🇮 Orange Money Côte d'Ivoire</div>
+              <div class="ussd-code">#144*82#</div>
+              <div class="ussd-hint" data-fr="Génère un OTP à transmettre au marchand. Alternative : passer otp à &quot;link&quot; pour rediriger le client." data-en="Generates an OTP to send to the merchant. Alternative: set otp to &quot;link&quot; to redirect the customer.">Génère un OTP à transmettre. Alternative : passer <code style="font-family:var(--font-mono);font-size:.8em">"link"</code> dans le champ otp.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SANDBOX -->
+        <div class="sandbox-box">
+          <div class="sb-header">
+            <span class="sb-badge">SANDBOX</span>
+            <span class="sb-title" data-fr="Simulation en environnement de test" data-en="Test environment simulation">Simulation en environnement de test</span>
+          </div>
+          <p data-fr="En environnement sandbox uniquement, vous pouvez contrôler le résultat d'une transaction en remplaçant le numéro de téléphone (info_pay.numero) par un numéro de simulation :"
+             data-en="In sandbox environment only, you can control the transaction result by replacing the phone number (info_pay.numero) with a simulation number:">
+            En environnement sandbox uniquement, vous pouvez contrôler le résultat en remplaçant <code style="font-family:var(--font-mono);font-size:.85em">info_pay.numero</code> par un numéro de simulation :
+          </p>
+          <div class="sim-grid">
+            <div class="sim-card success">
+              <div class="sim-label"> <span data-fr="Simuler un SUCCÈS" data-en="Simulate SUCCESS">Simuler un SUCCÈS</span></div>
+              <div class="sim-value" data-fr="Numéro = que des 1" data-en="Number = all 1s">Numéro = que des <strong>1</strong></div>
+              <div class="sim-desc"><span data-fr="ex:" data-en="e.g.">ex:</span> <code style="font-family:var(--font-mono)">11111111</code></div>
+            </div>
+            <div class="sim-card failure">
+              <div class="sim-label"> <span data-fr="Simuler un ÉCHEC" data-en="Simulate FAILURE">Simuler un ÉCHEC</span></div>
+              <div class="sim-value" data-fr="Numéro = que des 0" data-en="Number = all 0s">Numéro = que des <strong>0</strong></div>
+              <div class="sim-desc"><span data-fr="ex:" data-en="e.g.">ex:</span> <code style="font-family:var(--font-mono)">00000000</code></div>
+            </div>
+          </div>
+          <p style="margin-top:.75rem;" data-fr="⚠️ Ces numéros de simulation ne fonctionnent qu'en sandbox. En production, utilisez les vrais numéros de téléphone."
+             data-en="⚠️ These simulation numbers only work in sandbox. In production, use real phone numbers.">
+            ⚠️ Ces numéros de simulation ne fonctionnent <strong>qu'en sandbox</strong>. En production, utilisez les vrais numéros de téléphone.
+          </p>
+        </div>
+
+        <div class="sub-title" data-fr="Réponse de succès (200)" data-en="Success Response (200)">Réponse de succès (200)</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON — 200</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"code"</span>:  <span class="num">200</span>,
+  <span class="key">"etat"</span>:  <span class="str">"PENDING"</span>,
+  <span class="key">"id"</span>:    <span class="str">"ngntest87"</span>,
+  <span class="key">"info_pay"</span>: {
+    <span class="key">"indicatif"</span>: <span class="str">"+221"</span>,
+    <span class="key">"numero"</span>:    <span class="str">"77xxxxxxx"</span>
+  }
+}</pre>
+        </div>
+
+        <div class="sub-title" data-fr="Services disponibles (Cashin)" data-en="Available Services (Cashin)">Services disponibles (Cashin)</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th data-fr="Code Service" data-en="Service Code">Code Service</th><th data-fr="Nom" data-en="Name">Nom</th><th data-fr="Pays" data-en="Country">Pays</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag">ciom</span></td><td>Orange Money</td><td><span data-fr="Côte d'Ivoire" data-en="Ivory Coast">Côte d'Ivoire</span></td></tr>
+              <tr><td><span class="tag">bfom</span></td><td>Orange Money</td><td>Burkina Faso</td></tr>
+              <tr><td><span class="tag">mlmoov</span></td><td>Moov</td><td>Mali</td></tr>
+              <tr><td><span class="tag">bjmtn</span></td><td>MTN</td><td><span data-fr="Bénin" data-en="Benin">Bénin</span></td></tr>
+              <tr><td><span class="tag">bjmoov</span></td><td>Moov</td><td><span data-fr="Bénin" data-en="Benin">Bénin</span></td></tr>
+              <tr><td><span class="tag">snfree</span></td><td>Free</td><td><span data-fr="Sénégal" data-en="Senegal">Sénégal</span></td></tr>
+              <tr><td><span class="tag">ugmtn</span></td><td>MTN</td><td><span data-fr="Ouganda" data-en="Uganda">Ouganda</span></td></tr>
+              <tr><td><span class="tag">ugairtel</span></td><td>Airtel</td><td><span data-fr="Ouganda" data-en="Uganda">Ouganda</span></td></tr>
+              <tr><td><span class="tag">cmom</span></td><td>Orange Money</td><td><span data-fr="Cameroun" data-en="Cameroon">Cameroun</span></td></tr>
+              <tr><td><span class="tag">cmmtn</span></td><td>MTN</td><td><span data-fr="Cameroun" data-en="Cameroon">Cameroun</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ BALANCE ══ -->
+      <div class="section" id="sec-balance">
+        <h1 class="section-title" data-fr="Solde & Statut" data-en="Balance & Status">Solde & Statut</h1>
+        <div class="info-box blue">
+          <h3 data-fr="Balance API" data-en="Balance API">Balance API</h3>
+          <p data-fr="La balance API vous permet de consulter le solde disponible de votre compte marchand en temps réel. Cette fonctionnalité est essentielle pour suivre vos fonds et planifier vos transactions."
+             data-en="The Balance API allows you to check the available balance of your merchant account in real time. This feature is essential for tracking your funds and planning transactions.">
+            La balance API vous permet de consulter le solde disponible de votre compte marchand en temps réel. Cette fonctionnalité est essentielle pour suivre vos fonds et planifier vos transactions.
+          </p>
+        </div>
+        <div class="sub-title" data-fr="Endpoint — Solde" data-en="Endpoint — Balance">Endpoint — Solde</div>
+        <div class="endpoint"><span class="method get">GET</span><code>/balance</code></div>
+        <div class="sub-title" data-fr="Headers" data-en="Headers">Headers</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; HTTP</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre><span class="hdr">Content-Type</span>: application/json
+<span class="hdr">x-api-key</span>:     'your api key'
+<span class="hdr">hash</span>:          'the created hash'</pre>
+        </div>
+        <div class="sub-title" data-fr="Réponse" data-en="Response">Réponse</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON — 200</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>[
+  {
+    <span class="key">"balance"</span>:  <span class="num">100</span>,
+    <span class="key">"currency"</span>: <span class="str">"XOF"</span>,
+    <span class="key">"pays"</span>:     <span class="str">"SN"</span>,
+    <span class="key">"status"</span>:   <span class="str">"ACTIVE"</span>
+  }
+]</pre>
+        </div>
+        <div class="sub-title" data-fr="Endpoint — Vérifier un statut" data-en="Endpoint — Check Status">Endpoint — Vérifier un statut</div>
+        <div class="info-box blue">
+          <h3 data-fr="Récupération d'une transaction" data-en="Retrieve a transaction">Récupération d'une transaction</h3>
+          <p data-fr="Cet endpoint permet de consulter les détails d'une transaction spécifique à partir de son identifiant. Utilisé pour vérifier le statut d'un paiement (succès, en attente ou échec) après son initiation."
+             data-en="This endpoint allows you to retrieve the details of a specific transaction by its identifier. Used to check the payment status (success, pending, or failure) after initiation.">
+            Cet endpoint permet de consulter les détails d'une transaction spécifique à partir de son identifiant. Utilisé pour vérifier le statut d'un paiement (succès, en attente ou échec) après son initiation.
+          </p>
+        </div>
+        <div class="endpoint"><span class="method get">GET</span><code>/checkStatus/:id_transaction</code></div>
+        <div class="sub-title" data-fr="Réponse" data-en="Response">Réponse</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON — 200</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"status"</span>:           <span class="str">"SUCCESS"</span>,
+  <span class="key">"type_transaction"</span>: <span class="str">"cashin"</span>,
+  <span class="key">"id"</span>:               <span class="str">"ks877"</span>,
+  <span class="key">"amount"</span>:          <span class="num">5000</span>,
+  <span class="key">"currency"</span>:        <span class="str">"XOF"</span>,
+  <span class="key">"code_service"</span>:    <span class="str">"snom"</span>,
+  <span class="key">"pays"</span>:            <span class="str">"SN"</span>
+}</pre>
+        </div>
+      </div>
+
+      <!-- ══ WEBHOOKS ══ -->
+      <div class="section" id="sec-webhooks">
+        <h1 class="section-title" data-fr="Webhooks (Callbacks)" data-en="Webhooks (Callbacks)">Webhooks (Callbacks)</h1>
+        <div class="info-box purple">
+          <h3 data-fr=" Notifications en temps réel" data-en="🔔 Real-time Notifications">🔔 Notifications en temps réel</h3>
+          <p data-fr="Étant donné que les payouts peuvent prendre du temps à être confirmés par les banques ou les opérateurs mobile money, l'API prend en charge les callbacks pour notifier votre système des changements de statut."
+             data-en="Since payouts may take time to be confirmed by banks or mobile money operators, the API supports callbacks to notify your system about status changes.">
+            Étant donné que les payouts peuvent prendre du temps à être confirmés par les banques ou les opérateurs mobile money, l'API prend en charge les callbacks pour notifier votre système des changements de statut.
+          </p>
+        </div>
+        <div class="sub-title" data-fr="Configuration" data-en="Configuration">Configuration</div>
+        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:1.5rem;"
+           data-fr="Configurez votre URL de callback dans le tableau de bord client."
+           data-en="Configure your callback URL in the client dashboard.">Configurez votre URL de callback dans le tableau de bord client.</p>
+        <div class="sub-title" data-fr="Vérification d'authenticité" data-en="Verify Authenticity">Vérification d'authenticité</div>
+        <p style="color:var(--text-muted);font-size:.9rem;margin-bottom:1rem;"
+           data-fr="Chaque requête de callback est hachée avec HMAC et votre clé secrète. Vérifiez le header hash."
+           data-en="Each callback request is hashed using HMAC with your secret key. Check the hash header.">Chaque requête de callback est hachée avec HMAC et votre clé secrète. Vérifiez le header hash.</p>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JavaScript</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre><span class="kw">const</span> { createHmac, createHash } = <span class="kw">require</span>(<span class="str">'crypto'</span>);
+
+<span class="kw">let</span> hmac     = createHmac(<span class="str">'sha256'</span>, <span class="str">'your secret key'</span>);
+<span class="kw">let</span> bodyHmac = createHash(<span class="str">"sha256"</span>)
+  .update(JSON.stringify(payload))
+  .digest(<span class="str">'base64'</span>);
+hmac.update(bodyHmac);
+
+<span class="kw">let</span> hash = hmac.digest(<span class="str">'base64'</span>);</pre>
+        </div>
+        <div class="sub-title" data-fr="Exemple de payload callback" data-en="Example Callback Payload">Exemple de payload callback</div>
+        <div class="code-wrap">
+          <div class="code-header">
+            <div class="code-lang"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>&nbsp; JSON</div>
+            <button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-fr="Copier" data-en="Copy">Copier</span></button>
+          </div>
+          <pre>{
+  <span class="key">"id_transaction"</span>:   <span class="str">"ngntest60"</span>,
+  <span class="key">"etat"</span>:             <span class="str">"TIMED_OUT"</span>,
+  <span class="key">"type_transaction"</span>: <span class="str">"payout"</span>,
+  <span class="key">"message"</span>:          <span class="str">"time out"</span>,
+  <span class="key">"montant"</span>:          <span class="num">100</span>,
+  <span class="key">"info_pay"</span>:         <span class="str">"{\"indicatif\":\"+221\",\"numero\":\"779013878\"}"</span>,
+  <span class="key">"code_service"</span>:     <span class="str">"snwave"</span>,
+  <span class="key">"code_pays"</span>:        <span class="str">"sn"</span>
+}</pre>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+    let lang = "fr";
+    function toggleLang() {
+      lang = lang === "fr" ? "en" : "fr";
+      document.getElementById("lang-label").textContent = lang === "fr" ? "Français" : "English";
+      document.getElementById("lang-btn-text").textContent = lang === "fr" ? "Switch to English" : "Passer au Français";
+      document.querySelectorAll("[data-fr]").forEach(el => {
+        const txt = el.getAttribute("data-" + lang);
+        if (txt) el.textContent = txt;
+      });
+    }
+    function showSection(id, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".sidebar-item").forEach(i => i.classList.remove("active"));
+      const sec = document.getElementById("sec-" + id);
+      if (sec) sec.classList.add("active");
+      if (el) el.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("sidebar").classList.remove("open");
+    }
+    function toggleGroup(btn) {
+      const children = btn.nextElementSibling;
+      const isOpen = btn.classList.contains("open");
+      btn.classList.toggle("open", !isOpen);
+      children.classList.toggle("open", !isOpen);
+    }
+    function copyCode(btn) {
+      const pre = btn.closest(".code-wrap").querySelector("pre");
+      const text = pre.innerText || pre.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add("copied");
+        const span = btn.querySelector("span");
+        span.textContent = lang === "fr" ? "Copié !" : "Copied!";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          span.textContent = lang === "fr" ? "Copier" : "Copy";
+        }, 1800);
+      });
+    }
+  </script>
+  </body>
+</html>
